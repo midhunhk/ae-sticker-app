@@ -32,8 +32,6 @@ public class StickerPackListAdapter extends RecyclerView.Adapter<StickerPackList
     @NonNull
     private final OnAddButtonClickedListener onAddButtonClickedListener;
     private int maxNumberOfStickersInARow;
-    //private InterstitialAd interstitialAd;
-    //private AdResources adResources;
     private final Analytics analytics;
 
     StickerPackListAdapter(@NonNull List<StickerPack> stickerPacks,
@@ -41,13 +39,6 @@ public class StickerPackListAdapter extends RecyclerView.Adapter<StickerPackList
                            Context context) {
         this.stickerPacks = stickerPacks;
         this.onAddButtonClickedListener = onAddButtonClickedListener;
-
-        // Initialize the interstitial ad
-        /*adResources = new AdResources();
-        if (null != context) {
-            interstitialAd = adResources.getInterstitial(context);
-            interstitialAd.loadAd(adResources.newAdRequest());
-        }*/
 
         analytics = Analytics.getInstance(context);
     }

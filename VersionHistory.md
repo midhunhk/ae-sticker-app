@@ -1,5 +1,13 @@
 ## Ae Stickers App Changelog
 
+### Version 1.12.0 [Dec 2026]
+ - Remove the AdMob SDK and the last ad (sticker preview dialog); the app is now ad-free
+ - Remove the advertising ID permission
+ - Support edge-to-edge on Android 15+
+ - Fix in-app review crashing or misfiring when its request was not ready
+ - Remove unused in-app update, multidex and Jetifier
+ - Run unit tests on the JUnit Platform
+
 ### Version 1.11.2 [Nov 2025]
 - Disable All Ads, to please Google Policies
 
