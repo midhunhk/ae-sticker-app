@@ -1,6 +1,6 @@
 # ae-sticker-app — Analysis and Modernization Plan
 
-Status: **Phase 1 in review (PR #29), Phase 2 done in code** · Written 2026-12-08 · Baseline: `ae-sticker-app` at `842982e` (1.11.2, versionCode 27)
+Status: **Phase 1 live (1.12.0), Phase 2 merged (PR #31, 1.13.0 not yet released)** · Written 2026-12-08 · Baseline: `ae-sticker-app` at `842982e` (1.11.2, versionCode 27)
 
 This page reviews the WhatsApp sticker app (`com.ae.apps.stickerapp`) after the AdMob
 *"More ads or paid promotional material than publisher-content"* complaints. It covers why
@@ -273,7 +273,8 @@ Done in code on `dev/phase2-modernization`, which branches from Phase 1's `stick
 
 1. Grow existing packs to ≥12 stickers. Add 4–6 new packs, including at least one animated pack.
    Animated packs need code first: `StickerPackValidator` rejects animated stickers, and the
-   provider and parser need WhatsApp's `animated_sticker_pack` field.
+   provider and parser need WhatsApp's `animated_sticker_pack` field. Tracked in issue #11; the
+   reverted `origin/animated` branch (PR #12, 2022 Java) is a reference, not something to merge.
 2. Add `accessibility_text` and pack descriptions. Bump `image_data_version` where art changed.
    `ContentFileParser` rejects unknown sticker fields, so new fields need parser support first.
 3. `assets/7/05.webp` (Holidays) is in the APK but not listed in `contents.json`: list it or delete it.

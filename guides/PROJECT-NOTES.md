@@ -9,7 +9,7 @@ Last updated 2026-12-08.
 | Phase | Version | State |
 |---|---|---|
 | 1. Remove ads, edge-to-edge, review fix | 1.12.0 | **Live on Play.** PR #29 merged. |
-| 2. Kotlin, AGP 9 build, tests, CI | 1.13.0 | PR #31 open (`dev/phase2-modernization`). |
+| 2. Kotlin, AGP 9 build, tests, CI | 1.13.0 | PR #31 merged; not yet released on Play. |
 | 3. Content: more and animated packs | 2.0.0 | Not started. Depends on how much new art is possible. |
 | 4. Compose UI, Coil, minSdk decision | 2.x | Not started. |
 | 5. Optional tip jar / premium packs | – | Not started. |
@@ -90,7 +90,7 @@ python update_versions.py --minor       # bumps versionCode/versionName and stri
 ## Open items
 
 - `assets/7/05.webp` (Holidays) ships but is not in `contents.json`: list it or delete it.
-- Animated packs need code first: the validator rejects animated stickers, and the parser and
+- Animated packs (issue #11) need code first: the validator rejects animated stickers, and the parser and
   provider need WhatsApp's `animated_sticker_pack` field. `accessibility_text` needs parser support too.
 - The info screen's tray icon is tinted by `app:drawableTint` in `activity_sticker_pack_info.xml`
   (it shows as a cyan silhouette). The attribute predates the Kotlin rewrite; not compared on device.
