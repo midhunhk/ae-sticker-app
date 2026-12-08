@@ -2,25 +2,28 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
+# The messages use emoji, which the Windows console code page cannot print
+sys.stdout.reconfigure(encoding="utf-8")
+
 # Paths to files
-gradle_file = "app/build.gradle"
+gradle_file = "app/build.gradle.kts"
 strings_file = "app/src/main/res/values/strings.xml"
 
-# --- Read build.gradle ---
+# --- Read build.gradle.kts ---
 with open(gradle_file, "r") as f:
     gradle_content = f.read()
 
 # Extract current versionCode
-version_code_match = re.search(r'versionCode\s+(\d+)', gradle_content)
+version_code_match = re.search(r'versionCode\s*=\s*(\d+)', gradle_content)
 if not version_code_match:
-    print("Error: versionCode not found in build.gradle")
+    print("Error: versionCode not found in build.gradle.kts")
     sys.exit(1)
 current_version_code = int(version_code_match.group(1))
 
 # Extract current versionName
-version_name_match = re.search(r'versionName\s+\"([^\"]+)\"', gradle_content)
+version_name_match = re.search(r'versionName\s*=\s*\"([^\"]+)\"', gradle_content)
 if not version_name_match:
-    print("Error: versionName not found in build.gradle")
+    print("Error: versionName not found in build.gradle.kts")
     sys.exit(1)
 current_version_name = version_name_match.group(1)
 
@@ -65,14 +68,14 @@ else:
 # Increment versionCode
 new_version_code = current_version_code + 1
 
-# Replace in build.gradle
-gradle_content = re.sub(r'versionCode\s+\d+', f"versionCode {new_version_code}", gradle_content)
-gradle_content = re.sub(r'versionName\s+\"[^\"]+\"', f'versionName "{new_version_name}"', gradle_content)
+# Replace in build.gradle.kts
+gradle_content = re.sub(r'versionCode\s*=\s*\d+', f"versionCode = {new_version_code}", gradle_content)
+gradle_content = re.sub(r'versionName\s*=\s*\"[^\"]+\"', f'versionName = "{new_version_name}"', gradle_content)
 
 with open(gradle_file, "w") as f:
     f.write(gradle_content)
 
-print(f"✅ build.gradle updated: versionCode {current_version_code} → {new_version_code}, versionName → {new_version_name}")
+print(f"✅ build.gradle.kts updated: versionCode {current_version_code} → {new_version_code}, versionName → {new_version_name}")
 
 # Update strings.xml
 tree = ET.parse(strings_file)

@@ -1,5 +1,15 @@
 ## Ae Stickers App Changelog
 
+### Version 1.13.0 [Dec 2026]
+ - Rewrite the app in Kotlin with ViewModels and coroutines (no more AsyncTask)
+ - Screens pass a pack id instead of the whole pack; restoring a screen after Android
+   stopped the app no longer depends on the first screen
+ - Check sticker packs against WhatsApp's rules in unit tests on every build, and fix the
+   size limits (100 KB per sticker, 50 KB per tray icon; they were 8 times too large)
+ - Gradle 9.6, AGP 9.5, Kotlin DSL and a version catalog, aligned with lib-aeapps
+ - dev and prod flavors replace the -Pbuild=dev switch; GitHub Actions CI
+ - Firebase Analytics through the Firebase BoM
+
 ### Version 1.12.0 [Dec 2026]
  - Remove the AdMob SDK and the last ad (sticker preview dialog); the app is now ad-free
  - Remove the advertising ID permission

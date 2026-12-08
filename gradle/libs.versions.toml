@@ -1,0 +1,78 @@
+# Every dependency and plugin version used by the build.
+# Plugin and Kotlin versions follow lib-aeapps (gradle/libs.versions.toml there).
+
+[versions]
+compileSdk = "37"
+# Raising minSdk is a Phase 4 decision, see guides/MODERNIZATION-PLAN.md
+minSdk = "23"
+targetSdk = "36"
+
+# Plugins
+agp = "9.5.2"
+kotlin = "2.4.21"
+google-services = "4.4.3"
+
+# AndroidX
+androidx-activity = "1.13.0"
+androidx-appcompat = "1.8.0"
+androidx-constraintlayout = "2.2.2"
+androidx-core = "1.19.1"
+androidx-lifecycle = "2.11.1"
+androidx-preference = "1.2.1"
+androidx-recyclerview = "1.4.0"
+material = "1.14.0"
+
+# Kotlin libraries
+kotlinx-coroutines = "1.11.0"
+kotlinx-serialization = "1.9.0"
+
+# Google
+firebase-bom = "34.4.0"
+play-review = "2.0.2"
+
+# Images
+fresco = "3.6.0"
+
+# Tests. JUnit 6 is the continuation of JUnit 5 (Jupiter): same APIs, requires Java 17.
+junit = "6.1.3"
+mockito = "5.24.0"
+mockito-kotlin = "6.4.0"
+androidx-test-runner = "1.7.0"
+androidx-test-ext-junit = "1.3.0"
+
+[libraries]
+androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "androidx-activity" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
+androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "androidx-constraintlayout" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
+androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidx-lifecycle" }
+androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx-lifecycle" }
+androidx-preference = { module = "androidx.preference:preference", version.ref = "androidx-preference" }
+androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "androidx-recyclerview" }
+material = { module = "com.google.android.material:material", version.ref = "material" }
+
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+play-review = { module = "com.google.android.play:review", version.ref = "play-review" }
+
+fresco = { module = "com.facebook.fresco:fresco", version.ref = "fresco" }
+fresco-webpsupport = { module = "com.facebook.fresco:webpsupport", version.ref = "fresco" }
+fresco-animated-webp = { module = "com.facebook.fresco:animated-webp", version.ref = "fresco" }
+fresco-animated-base = { module = "com.facebook.fresco:animated-base", version.ref = "fresco" }
+
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
+mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "mockito-kotlin" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
+androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-test-ext-junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
