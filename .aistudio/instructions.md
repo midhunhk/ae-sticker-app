@@ -16,7 +16,7 @@ This document provides guidance for the AI assistant working on the `ae-sticker-
     - `EntryActivity`: The main entry point of the application.
     - `BaseActivity`: A base activity with common functionality.
 - **Features:**
-    - **Advertisements:** The app displays ads. See `AdLoadedCallback.java`.
+    - **No advertisements:** AdMob was removed in 1.12.0 after policy complaints. Do not add ads back; see `guides/MODERNIZATION-PLAN.md`.
     - **In-App Reviews:** The app prompts users for reviews. See `AppReview.java`.
 
 ## Development Guidelines

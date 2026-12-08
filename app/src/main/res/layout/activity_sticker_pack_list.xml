@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:ads="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
     android:layout_width="match_parent"
@@ -43,13 +42,5 @@
         android:text="@string/str_made_with"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
-
-    <com.google.android.gms.ads.AdView
-        android:id="@+id/adView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:foregroundGravity="center"
-        ads:adSize="BANNER"
-        ads:adUnitId="@string/google_admob_ad_unit_id"/>
 
 </LinearLayout>

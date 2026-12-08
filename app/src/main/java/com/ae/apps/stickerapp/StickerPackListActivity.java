@@ -25,20 +25,14 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.ae.apps.stickerapp.ads.AdLoadedCallback;
-import com.ae.apps.stickerapp.ads.AdResources;
 import com.ae.apps.stickerapp.analytics.Analytics;
 import com.ae.apps.stickerapp.reviews.AppReview;
-import com.google.android.gms.ads.AdError;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.MobileAds;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
-public class StickerPackListActivity extends BaseActivity implements AdLoadedCallback {
+public class StickerPackListActivity extends BaseActivity {
     public static final String EXTRA_STICKER_PACK_LIST_DATA = "sticker_pack_list";
     private static final int STICKER_PREVIEW_DISPLAY_LIMIT = 5;
     private static final String TAG = "StickerPackList";
@@ -50,12 +44,6 @@ public class StickerPackListActivity extends BaseActivity implements AdLoadedCal
     WhiteListCheckAsyncTask whiteListCheckAsyncTask;
     ArrayList<StickerPack> stickerPackList;
 
-    private AdResources adResources;
-
-    private final boolean interstitialAdsEnabled = false;
-
-    private StickerPack selectedStickerPack;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -65,44 +53,10 @@ public class StickerPackListActivity extends BaseActivity implements AdLoadedCal
         stickerPackList = getIntent().getParcelableArrayListExtra(EXTRA_STICKER_PACK_LIST_DATA);
         showStickerPackList(stickerPackList);
 
-        // Disabling ads on the main screen since Google Admob is complaining of
-        // 'More ads or paid promotional material than publisher-content'
-        // initAd();
-
         initAnalytics();
         initAppReview();
 
         setToolBar();
-    }
-
-    private void initAd() {
-        // Initialize the Mobile Ads SDK.
-        MobileAds.initialize(this, initializationStatus -> { });
-
-        // Find and load the adView on this screen
-        // https://developers.google.com/admob/android/banner
-        AdView mAdView = findViewById(R.id.adView);
-        mAdView.loadAd(new AdRequest.Builder().build());
-
-        // Disabling the Interstitial ads for now, as it doesn't provide very good
-        // user experience, but keeping the code here for reference implementation
-
-        // https://developers.google.com/admob/android/interstitial
-        // Interstitial ads are setup here on load, and displayed when the user has made a
-        // meaningful interaction on the screen like 'selected a card pack to view the details'
-        // We are managing ads lifecycles and instances via AdResources
-        if(interstitialAdsEnabled) {
-            adResources = new AdResources();
-            adResources.initInterstitial(this, this);
-        }
-    }
-
-    private void showInterstitialAd(){
-        // TODO Rather than showing the ad always upon invocation, add a backoff logic if
-        // we prefer not to show ads too frequently to the user
-        if(null != adResources ) {
-            adResources.showInterstitialAd(StickerPackListActivity.this);
-        }
     }
 
     private void initAnalytics() {
@@ -170,17 +124,7 @@ public class StickerPackListActivity extends BaseActivity implements AdLoadedCal
         packRecyclerView.getViewTreeObserver().addOnGlobalLayoutListener(this::recalculateColumnCount);
     }
 
-    private final StickerPackListAdapter.OnAddButtonClickedListener onAddButtonClickedListener = pack -> {
-        if(interstitialAdsEnabled) {
-            // Save this selected pack for later and show add to whatsapp once the ad is dismissed
-            selectedStickerPack = pack;
-            // Show an Interstitial Ad when the user clicks the Add Button
-            showInterstitialAd();
-        } else {
-            addStickerPack(pack);
-        }
-
-    };
+    private final StickerPackListAdapter.OnAddButtonClickedListener onAddButtonClickedListener = this::addStickerPack;
 
     private void addStickerPack(StickerPack pack) {
         // Guard clause
@@ -227,17 +171,6 @@ public class StickerPackListActivity extends BaseActivity implements AdLoadedCal
             }
         }
     }
-
-    @Override
-    public void onAdDismissedFullScreenContent() {
-        addStickerPack(selectedStickerPack);
-    }
-
-    @Override
-    public void onAdFailedToShowFullScreenContent(AdError error) {
-        addStickerPack(selectedStickerPack);
-    }
-
 
     static class WhiteListCheckAsyncTask extends AsyncTask<List<StickerPack>, Void, List<StickerPack>> {
         private final WeakReference<StickerPackListActivity> stickerPackListActivityWeakReference;

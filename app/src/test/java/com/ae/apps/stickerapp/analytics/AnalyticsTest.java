@@ -1,19 +1,23 @@
 package com.ae.apps.stickerapp.analytics;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
 import android.content.Context;
 import android.content.res.Resources;
-import android.os.Bundle;
 
 import com.google.firebase.analytics.FirebaseAnalytics;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
@@ -28,25 +32,29 @@ class AnalyticsTest {
     @Mock
     private FirebaseAnalytics mockFirebaseAnalytics;
 
-    @Captor
-    private ArgumentCaptor<Bundle> bundleCaptor;
-
-    @Captor
-    private ArgumentCaptor<String> stringCaptor;
-
+    private MockedStatic<FirebaseAnalytics> firebaseAnalyticsStatic;
 
     @BeforeEach
-    void setUp(){
-        // Mock the static method FirebaseAnalytics.getInstance() to return our mock instance
+    void setUp() {
+        // Analytics reads FirebaseAnalytics.getInstance() and a few string resources on creation
+        firebaseAnalyticsStatic = mockStatic(FirebaseAnalytics.class);
+        firebaseAnalyticsStatic.when(() -> FirebaseAnalytics.getInstance(any(Context.class)))
+                .thenReturn(mockFirebaseAnalytics);
+        when(mockContext.getResources()).thenReturn(mockResources);
+        when(mockResources.getString(anyInt())).thenReturn("value");
+    }
+
+    @AfterEach
+    void tearDown() {
+        firebaseAnalyticsStatic.close();
     }
 
     @Test
-    public void testGetInstance_returnsNonNullInstance() {
-        // When
-        Analytics analyticsInstance = Analytics.getInstance(mockContext);
+    void getInstance_returnsTheSameNonNullInstance() {
+        Analytics first = Analytics.getInstance(mockContext);
+        Analytics second = Analytics.getInstance(mockContext);
 
-        // Then
-        assertNotNull(analyticsInstance, "Instance should not be null");
+        assertNotNull(first, "Instance should not be null");
+        assertSame(first, second, "Analytics should be a singleton");
     }
-
 }

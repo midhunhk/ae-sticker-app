@@ -9,8 +9,8 @@ android {
         applicationId "com.ae.apps.stickerapp"
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 27
-        versionName "1.11.2"
+        versionCode 28
+        versionName "1.12.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         def contentProviderAuthority = applicationId + ".stickercontentprovider"
         // Creates a placeholder property to use in the manifest.
@@ -20,7 +20,6 @@ android {
         buildConfigField("String",
                 "CONTENT_PROVIDER_AUTHORITY",
                 "\"${contentProviderAuthority}\"")
-        multiDexEnabled true
     }
     buildTypes {
         debug {
@@ -87,48 +86,25 @@ if (build_param != "dev") {
     }
 }
 
-tasks.configureEach { task ->
-    println(task.name)
-    if (task.name.contains("assembleRelease")) {
-        task.dependsOn checkRelease
-    }
-}
-
-// Check if we are using the default ad mob configuration when creating the release build
-tasks.register('checkRelease') {
-    doLast {
-        println("checkRelease")
-        if (checkStringsValue('google_admob_app_id') == "ca-app-pub-3940256099942544~3347511713") {
-            throw new GradleException("Admob default config found. Replace the google_admob_app_id value in admob.xml")
-        }
-        if (checkStringsValue('google_admob_ad_unit_id') == "ca-app-pub-3940256099942544/6300978111") {
-            throw new GradleException("Admob default config found. Replace the google_admob_app_id value in admob.xml")
-        }
-    }
-}
-
-def checkStringsValue(keyName) {
-    def stringsFile = android.sourceSets.main.res.sourceFiles.find { it.name.equals 'admob.xml' }
-    return new XmlParser().parse(stringsFile).string.find { it.@name.equals keyName }.text()
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
 }
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation 'androidx.appcompat:appcompat:1.7.1'
-    implementation 'androidx.multidex:multidex:2.0.1'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
 
     implementation 'com.google.android.material:material:1.13.0'
-    implementation("com.google.android.gms:play-services-ads:24.7.0")
     implementation 'com.google.firebase:firebase-core:21.1.1'
     implementation("com.google.android.play:review:2.0.2")
-    implementation("com.google.android.play:app-update:2.1.0")
     implementation "androidx.preference:preference:1.2.1"
 
     testImplementation 'org.junit.jupiter:junit-jupiter:6.0.0'
     testImplementation 'org.mockito:mockito-core:5.20.0'
     testImplementation 'org.mockito:mockito-junit-jupiter:5.20.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.0.0'
 
     def fresco_version = '3.6.0'
     implementation "com.facebook.fresco:fresco:$fresco_version"
