@@ -8,7 +8,7 @@ minSdk = "23"
 targetSdk = "36"
 
 # Plugins
-agp = "9.5.2"
+agp = "9.5.3"
 kotlin = "2.4.21"
 google-services = "4.4.3"
 
