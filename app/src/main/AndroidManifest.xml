@@ -8,6 +8,7 @@
         tools:node="remove" />
 
     <application
+        android:name=".StickerApp"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"

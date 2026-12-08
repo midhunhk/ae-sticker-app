@@ -1,6 +1,6 @@
 # ae-sticker-app — Analysis and Modernization Plan
 
-Status: **Phase 1 in progress** · Written 2026-12-08 · Baseline: `ae-sticker-app` at `842982e` (1.11.2, versionCode 27)
+Status: **Phase 1 in review (PR #29), Phase 2 done in code** · Written 2026-12-08 · Baseline: `ae-sticker-app` at `842982e` (1.11.2, versionCode 27)
 
 This page reviews the WhatsApp sticker app (`com.ae.apps.stickerapp`) after the AdMob
 *"More ads or paid promotional material than publisher-content"* complaints. It covers why
@@ -100,6 +100,8 @@ the `AD_ID` permission that `play-services-ads` merges in, and cuts APK size.
 | 6 | `lint { abortOnError false }` hides real issues. | B |
 | 7 | `WhitelistCheck.isWhitelisted` returns `consumer && smb`. That is correct per the sample, but the UI shows only one "added" state. With both WhatsApp apps installed, the user can't tell which one is missing the pack. | C |
 | 8 | `tasks.configureEach { println(task.name) }` prints every task on every build and slows configuration. | C |
+| 9 | `StickerPackValidator` used `ONE_KIBIBYTE = 8 * 1024` (from the WhatsApp sample), so its limits were 800 KB per sticker and 400 KB per tray icon instead of 100 KB and 50 KB. Fixed in Phase 2. | B |
+| 10 | Fresco was initialized in `EntryActivity` only, so a screen restored after Android stopped the app could start without it. Fixed in Phase 2 (`StickerApp`). | B |
 
 ### 3.2 Outdated APIs
 
@@ -131,8 +133,8 @@ the `AD_ID` permission that `play-services-ads` merges in, and cuts APK size.
 - **Release outputs.** The APK rename and `app/release/` suggest APK-based releases. Play needs an
   **AAB**. Keep baseline profiles, but generate them with the Baseline Profile Gradle plugin.
 - **`app/src/dev/google-services.json` is tracked in git** (since 2019), although `.gitignore`
-  lists it. Firebase client keys are not secrets, but untrack the file for consistency
-  (`git rm --cached`).
+  lists it. Firebase client keys are not secrets. Since Phase 2 CI builds the `dev` flavor with
+  this file, so it stays committed on purpose.
 - **No CI.** Add a GitHub Actions workflow like lib-aeapps: build, lint, unit tests, and
   sticker-pack validation (§4.2) on every PR.
 - `.aistudio/instructions.md` says *"The app displays ads"*. Update it with the code.
@@ -246,20 +248,36 @@ Code work is done on the `sticker-2027` branch. Items marked *(you)* happen outs
 
 ### Phase 2: Build and code modernization (1.13.0) · B
 
-1. Kotlin DSL + version catalog, AGP/Gradle/Kotlin aligned with lib-aeapps, `dev` flavor instead
-   of the variant filter, `abortOnError true` with a lint baseline.
-2. Convert models/parser/loader/validator to Kotlin. Add `StickerRepository` and `ViewModel`s with
-   coroutines. Remove all `AsyncTask` code.
-3. Activity Result API, back-dispatcher, stop passing pack lists through Intents.
-4. Unit tests for parser, validator and a build-time asset validation. GitHub Actions CI.
-5. Decide on Firebase: remove it, or move to `firebase-analytics` via the BoM with meaningful events
-   (`pack_added`, `pack_viewed`).
+Done in code on `dev/phase2-modernization`, which branches from Phase 1's `sticker-2027`.
+
+1. ✅ Kotlin DSL + version catalog (`gradle/libs.versions.toml`); Gradle 9.6.0, AGP 9.5.2 and
+   Kotlin 2.4.21 as in lib-aeapps, with AGP's built-in Kotlin. `compileSdk` 37; `targetSdk` (36)
+   and `minSdk` (23) unchanged. `dev`/`prod` flavors replace the `-Pbuild=dev` variant filter;
+   Play releases are `bundleProdRelease`. `abortOnError true` with `app/lint-baseline.xml`
+   (82 existing issues). Non-transitive R classes, configuration cache.
+2. ✅ All code converted to Kotlin. `StickerPackRepository` (one per app, in `StickerApp`) loads
+   and caches packs; list and details screens use `ViewModel`s with coroutines and `StateFlow`.
+   No `AsyncTask` left. ViewBinding replaces `findViewById`. Parsing uses kotlinx.serialization's
+   JSON tree, so no compiler plugin is needed.
+3. ✅ Activity Result API for *Add to WhatsApp* (one copy in `BaseActivity` instead of two),
+   back dispatcher, and screens pass a pack identifier instead of `Parcelable` packs.
+4. ✅ 25 JVM unit tests: parser, validator, a WebP/PNG header reader, and `StickerAssetsTest`,
+   which checks every real pack against WhatsApp's rules on every build. 6 instrumented tests
+   check the content provider contract (`connectedDevDebugAndroidTest`; not run in CI, which has
+   no emulator). GitHub Actions CI runs unit tests, lint and the `dev` builds.
+5. ✅ Firebase kept and moved to `firebase-analytics` through the BoM. `logAppStart` and the review
+   launch counter now run once per app start (`StickerApp`) instead of per list screen. New events
+   such as `pack_added` are left for Phase 4, with the new UI.
 
 ### Phase 3: Content (2.0.0) · A for the policy goal
 
 1. Grow existing packs to ≥12 stickers. Add 4–6 new packs, including at least one animated pack.
+   Animated packs need code first: `StickerPackValidator` rejects animated stickers, and the
+   provider and parser need WhatsApp's `animated_sticker_pack` field.
 2. Add `accessibility_text` and pack descriptions. Bump `image_data_version` where art changed.
-3. New store screenshots and feature graphic.
+   `ContentFileParser` rejects unknown sticker fields, so new fields need parser support first.
+3. `assets/7/05.webp` (Holidays) is in the APK but not listed in `contents.json`: list it or delete it.
+4. New store screenshots and feature graphic.
 
 ### Phase 4: Compose UI (2.x) · B
 

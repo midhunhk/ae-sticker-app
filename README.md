@@ -26,7 +26,20 @@ Open the project in Android Studio
 ```
 See [guides/MODERNIZATION-PLAN.md](guides/MODERNIZATION-PLAN.md) for the modernization plan.
 
-Note: Either disable Firebase integration or place your 'google-services.json' under the `app` folder.
+The app has two flavors:
+- **dev** uses the Firebase project in `app/src/dev/google-services.json`, which is committed. Use it for
+  development; CI builds it.
+- **prod** is the Play Store build. Place its `google-services.json` under the `app` folder (git-ignored).
+
+```
+./gradlew testDevDebugUnitTest          # unit tests, including WhatsApp's rules for every sticker pack
+./gradlew connectedDevDebugAndroidTest  # content provider tests, on a device or emulator
+./gradlew lintDevDebug
+./gradlew bundleProdRelease             # release bundle for Play
+python update_versions.py --minor       # bump versionCode and versionName
+```
+
+Versions of every dependency and plugin are in `gradle/libs.versions.toml`.
 
 ## Play Store
 

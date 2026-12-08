@@ -10,17 +10,19 @@ This document provides guidance for the AI assistant working on the `ae-sticker-
 
 ## Key Components
 
-- **Sticker Packs:** Defined in `app/src/main/assets/contents.json`. This file contains the metadata for each sticker pack.
-- **UI:** The UI consists of a list of sticker packs. The layout for each item is in `app/src/main/res/layout/sticker_pack_list_item_image.xml`.
-- **Activities:**
-    - `EntryActivity`: The main entry point of the application.
-    - `BaseActivity`: A base activity with common functionality.
+All code is Kotlin, in `app/src/main/java/com/ae/apps/stickerapp`.
+
+- **Sticker Packs:** Defined in `app/src/main/assets/contents.json`, with one asset folder per pack identifier.
+- **WhatsApp interface:** `StickerContentProvider` serves packs to WhatsApp. Its authority, paths, column names and the `ENABLE_STICKER_PACK` intent extras in `BaseActivity` must not change: packs users already added would break.
+- **Data:** `ContentFileParser` reads contents.json, `StickerPackValidator` checks WhatsApp's rules, `StickerPackRepository` (from `StickerApp.repository`) loads and caches packs. Screens pass pack identifiers, never pack objects.
+- **Screens:** `EntryActivity` (launcher, routes to the list or the only pack), `StickerPackListActivity`, `StickerPackDetailsActivity`, `StickerPackInfoActivity`, all extending `BaseActivity` (edge-to-edge insets, add-to-WhatsApp). List and details use ViewModels in `StickerPackViewModels.kt`, and ViewBinding.
 - **Features:**
     - **No advertisements:** AdMob was removed in 1.12.0 after policy complaints. Do not add ads back; see `guides/MODERNIZATION-PLAN.md`.
-    - **In-App Reviews:** The app prompts users for reviews. See `AppReview.java`.
+    - **In-App Reviews:** See `reviews/AppReview.kt`.
 
 ## Development Guidelines
 
-- When adding a new sticker pack, make sure to update `contents.json` with the correct information.
+- When adding a new sticker pack, make sure to update `contents.json` with the correct information. `StickerAssetsTest` fails the build when a pack breaks WhatsApp's rules.
+- Versions go in `gradle/libs.versions.toml`; bump the app version with `update_versions.py`.
 - Follow the existing coding style and conventions.
 - Make sure to test the app on different Android versions.
